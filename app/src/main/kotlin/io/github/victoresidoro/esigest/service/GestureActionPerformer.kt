@@ -39,6 +39,8 @@ class GestureActionPerformer(
     private val recentsMode: () -> RecentsMode = { RecentsMode.System },
     /** The system's Recents opened in [RecentsMode.SystemQuickExit]. */
     private val onQuickExitRecents: () -> Unit = {},
+    /** The system's own Recents was asked for, in any of the two modes that use it. */
+    private val onSystemRecents: (RecentsMode) -> Unit = {},
 ) {
 
     private val switcher = AppSwitcher(service)
@@ -74,6 +76,7 @@ class GestureActionPerformer(
         }
         val done = global(GestureAction.Recents, AccessibilityService.GLOBAL_ACTION_RECENTS)
         if (done && mode == RecentsMode.SystemQuickExit) onQuickExitRecents()
+        if (done && (mode == RecentsMode.System || mode == RecentsMode.SystemQuickExit)) onSystemRecents(mode)
         return done
     }
 

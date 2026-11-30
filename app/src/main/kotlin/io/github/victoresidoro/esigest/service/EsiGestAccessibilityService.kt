@@ -87,7 +87,6 @@ class EsiGestAccessibilityService : AccessibilityService() {
     private var keeper: NavigationKeeper? = null
     private var notes: DeviceNotes? = null
     private var recentsGuard: RecentsExitGuard? = null
-    private val recentsWatch by lazy { RecentsWatch(mainHandler) }
 
     /** The settings in use, for the parts that read them at the moment of a gesture. */
     private var configuration = GestureConfiguration()
@@ -164,9 +163,6 @@ class EsiGestAccessibilityService : AccessibilityService() {
         performer = GestureActionPerformer(
             service = this,
             recentsMode = { configuration.recentsMode },
-            onSystemRecents = { mode ->
-                if (pause?.testBuild == true) recentsWatch.opened(mode.name)
-            },
             onQuickExitRecents = {
                 guard.recentsOpened(configuration.recentsExitTransitionScale, configuration.recentsExitWindowScale)
             },
@@ -281,7 +277,6 @@ class EsiGestAccessibilityService : AccessibilityService() {
         Trace.windowChanged("$packageName/${changed.className?.toString().orEmpty()}", changed.eventTime)
         pause?.windowShown(packageName)
         recentsGuard?.windowShown(packageName)
-        recentsWatch.windowShown(packageName)
     }
 
     override fun onInterrupt() = Unit

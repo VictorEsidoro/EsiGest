@@ -53,7 +53,7 @@ internal class PauseController(
     private var wideHeld = false
 
     /** Only a pre-release build (`-test.N`) widens the subscription for the trace. */
-    val testBuild by lazy {
+    private val testBuild by lazy {
         runCatching {
             service.packageManager.getPackageInfo(service.packageName, 0).versionName.orEmpty().contains("-test")
         }.getOrDefault(false)

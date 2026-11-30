@@ -52,7 +52,12 @@ With the system launcher as the default Home the same tap logs `onOverviewToggle
 | Both at 0.6 or more | Slow |
 | Both at 2 | Very bad |
 | `input keyevent KEYCODE_APP_SWITCH` twice | Only opens Recents, no quick switch |
+| Nova as Home, System Recents with no EsiGest animation change at all (plain System mode), 30 Nov 2026 | The screen sometimes opens with "No recent items" even with dozens of tasks running, so it is not caused by the animation scales |
 | System launcher as Home, the Home gesture opening Nova | Works through the gesture, but anything that returns Home by itself lands on the system launcher |
+
+### Empty Recents
+
+With a third-party Home the HyperOS Recents screen sometimes opens empty ("No recent items"). It was seen with the plain System mode of EsiGest, which changes nothing, and also with the quick-switch mode, so it does not come from lowering the animation scales. The launcher's own log lists the tasks as usual at those moments; what fails is the screen it draws. EsiGest's list and cards do not depend on that screen and are not affected.
 
 Not reachable without root: making the launcher see itself as the default Home, starting the recents animation from another app (it needs the platform's Recents component), or registering a remote transition (signature permissions).
 

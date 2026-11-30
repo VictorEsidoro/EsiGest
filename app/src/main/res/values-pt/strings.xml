@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  This file is part of EsiGest.
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!--
+  Brazilian Portuguese. Names of HyperOS screens and options are copied from HyperOS 3
+  in pt-BR exactly as the system shows them, so the user can find what the text points at.
+-->
+<resources>
+    <string name="app_name">EsiGest</string>
+    <string name="app_tagline">Gestos de borda para o HyperOS</string>
+
+    <!-- Shown by the system in the accessibility settings list. -->
+    <string name="accessibility_service_description">Reconhece os gestos a partir das bordas da tela e executa Voltar, Início e Recentes. Usado só para navegação: o EsiGest nunca lê o conteúdo da tela, textos ou o que você digita, e não envia nada para fora do aparelho.</string>
+    <string name="accessibility_service_summary">Navegação por gestos de borda</string>
+
+    <!-- Gesture cheat sheet. -->
+    <string name="gestures_title">Seus gestos</string>
+    <string name="gesture_back_name">Voltar</string>
+    <string name="gesture_back_how">Deslize a partir da borda esquerda ou direita</string>
+    <string name="gesture_home_name">Início</string>
+    <string name="gesture_home_how">Deslize para cima a partir da borda inferior</string>
+    <string name="gesture_recents_name">Apps recentes</string>
+    <string name="gesture_recents_how">Deslize para cima a partir da borda inferior e segure</string>
+    <string name="gesture_previous_app_name">App anterior</string>
+    <string name="gesture_previous_app_how">Deslize para a direita ao longo da borda inferior</string>
+    <string name="gesture_next_app_name">Próximo app</string>
+    <string name="gesture_next_app_how">Deslize para a esquerda ao longo da borda inferior</string>
+    <string name="gesture_circle_to_search_name">Circule para pesquisar</string>
+    <string name="gesture_circle_to_search_how">Toque e segure no meio da borda inferior, onde fica a alça de navegação (quando ativado)</string>
+
+    <!-- Capability 1: the accessibility gesture service. -->
+    <string name="action_open_accessibility_settings">Abrir Acessibilidade</string>
+
+    <!-- Capability 2: the HyperOS navigation integration. -->
+    <string name="action_open_navigation_settings">Abrir Modo de navegação</string>
+
+    <!-- Collapsed sections. -->
+    <string name="section_gestures">Configurações dos gestos</string>
+    <string name="section_gestures_summary">Largura da borda, distância do deslize, tempo de espera</string>
+    <string name="section_diagnostics">Diagnóstico</string>
+    <string name="section_diagnostics_summary">Detalhes do aparelho e do serviço</string>
+    <string name="action_expand">Expandir</string>
+    <string name="action_collapse">Recolher</string>
+
+    <!-- Gesture configuration. -->
+    <string name="label_edge_width">Largura da área de ativação</string>
+    <string name="label_side_distance">Distância do deslize lateral</string>
+    <string name="label_bottom_distance">Distância do deslize inferior</string>
+    <string name="label_recents_hold">Espera para Apps recentes</string>
+    <string name="label_maximum_duration">Tempo para começar o deslize</string>
+    <string name="value_dp">%1$d dp</string>
+    <string name="value_ms">%1$d ms</string>
+    <string name="label_left_edge_back">Deslize da borda esquerda = Voltar</string>
+    <string name="label_right_edge_back">Deslize da borda direita = Voltar</string>
+    <string name="section_app_switch">Troca de apps</string>
+    <string name="section_app_switch_body">Deslize para os lados ao longo da borda inferior para alternar entre os apps por onde você passou. Para a direita volta, para a esquerda avança.</string>
+    <string name="label_app_switch">Deslize lateral na borda inferior = trocar de app</string>
+    <string name="label_usage_access_granted">Acesso aos dados de uso do app permitido</string>
+    <string name="label_usage_access_missing">Para trocar de app, permita o acesso aos dados de uso do app</string>
+    <string name="action_grant_usage_access">Permitir</string>
+    <string name="label_last_app_switch_failure">Último problema na troca de apps</string>
+    <string name="label_haptics">Vibrar quando um gesto for executado</string>
+    <string name="label_edge_animation">Animação nas bordas</string>
+    <string name="edge_animation_off">Desligada</string>
+    <string name="edge_animation_lens">Lente</string>
+    <string name="edge_animation_lens_arrow">Lente com seta</string>
+    <string name="edge_animation_dot">Ponto claro</string>
+    <string name="edge_animation_dot_dark">Ponto escuro</string>
+    <string name="label_haptic_confirm">Clique extra quando o gesto for executado</string>
+    <string name="label_side_length">Comprimento das bordas laterais</string>
+    <string name="label_side_position">Posição das bordas laterais</string>
+    <string name="side_position_top">Em cima</string>
+    <string name="side_position_center">No meio</string>
+    <string name="side_position_bottom">Embaixo</string>
+    <string name="value_percent">%1$d%%</string>
+    <string name="label_haptic_strength">Força da vibração</string>
+    <string name="haptic_light">Leve</string>
+    <string name="haptic_normal">Normal</string>
+    <string name="haptic_strong">Forte</string>
+    <string name="section_circle_to_search">Circule para pesquisar</string>
+    <string name="section_circle_to_search_body">Toque e segure no meio da borda inferior para abrir o Circule para pesquisar, igual a tocar e pressionar a alça de navegação do sistema. Sem root e sem permissão extra: o pedido vai direto para o app Google.</string>
+    <string name="label_circle_to_search">Toque longo na borda inferior = Circule para pesquisar</string>
+    <string name="label_circle_to_search_hold">Espera para o Circule para pesquisar</string>
+    <string name="label_circle_to_search_system_timing">Usar o Atraso ao tocar e pressionar do sistema (%1$d ms)</string>
+    <string name="label_circle_to_search_assistant">O Google precisa ser o App assistente digital, em Assistivo e voz.</string>
+    <string name="action_open_default_apps">Assistivo e voz</string>
+    <string name="toast_circle_to_search_failed">O Circule para pesquisar não abriu. Confira se o Google é o App assistente digital, em Assistivo e voz.</string>
+    <string name="action_reset_defaults">Restaurar padrões</string>
+    <string name="label_backup">Backup das configurações</string>
+    <string name="action_backup_export">Exportar</string>
+    <string name="action_backup_import">Importar</string>
+    <string name="backup_exported">Configurações salvas no arquivo que você escolheu.</string>
+    <string name="backup_export_failed">Não foi possível salvar o arquivo de configurações.</string>
+    <string name="backup_imported">Configurações restauradas.</string>
+    <string name="backup_imported_partial">Configurações restauradas. %d valor(es) do arquivo foram ignorados por não serem válidos.</string>
+    <string name="backup_import_invalid">Esse não é um arquivo de configurações do EsiGest.</string>
+
+    <string name="action_open_autostart">Início automático em segundo plano</string>
+    <string name="action_open_app_info">Informações do app</string>
+
+    <!-- Diagnostics. Local only, never transmitted. -->
+    <string name="action_refresh_diagnostics">Atualizar</string>
+    <string name="diag_android_version">Versão do Android</string>
+    <string name="diag_device">Aparelho</string>
+    <string name="diag_hyperos">Versão do HyperOS / MIUI</string>
+    <string name="diag_navigation_mode">Modo de navegação</string>
+    <string name="diag_service_enabled">Serviço ativado</string>
+    <string name="diag_service_running">Serviço em execução</string>
+    <string name="diag_integration">Integração de navegação</string>
+    <string name="diag_last_failure">Última falha</string>
+    <string name="diag_app_version">Versão do app</string>
+    <string name="diag_license">Licença</string>
+    <string name="diag_none">Nenhuma</string>
+    <string name="diag_recorded_failure">Falha registrada</string>
+    <string name="diag_local_only">Tudo aqui fica só no seu aparelho.</string>
+    <string name="action_view_source">Ver código-fonte</string>
+
+    <!-- Idioma do app. -->
+    <string name="section_language">Idioma do app</string>
+    <string name="section_language_body">Automático acompanha o telefone: português quando o telefone estiver em português, inglês para qualquer outro idioma.</string>
+    <string name="language_automatic">Automático (idioma do telefone)</string>
+
+    <!-- Créditos. -->
+    <string name="section_credits">Créditos</string>
+    <string name="section_credits_summary">Quem fez este app</string>
+    <string name="credits_fork_title">Victor Eduardo (@victoresidoro) — autor do EsiGest</string>
+    <string name="credits_fork_intro">Idealizou e escreveu o EsiGest, incluindo:</string>
+    <string-array name="credits_fork_items">
+        <item>Circule para pesquisar com toque longo na alça de navegação, sem root e sem outro app</item>
+        <item>Ajuste aos valores do próprio sistema (Atraso ao tocar e pressionar, tolerância de movimento e área da alça) para uma navegação tão fluida quanto a original</item>
+        <item>Uma vibração só por gesto</item>
+        <item>Serviço mais leve na bateria, que só acorda quando você toca na borda</item>
+        <item>Lista de Primeiros passos, em ordem e com cores, que guia toda a configuração</item>
+        <item>Atalho no Centro de controle, para religar os gestos sem reiniciar o celular</item>
+        <item>Um segundo atalho no Centro de controle, direto pra tela de modo de navegação do HyperOS, caso a barra de botões volte sozinha</item>
+        <item>Proteção que só deixa esconder a barra de botões com os gestos ligados</item>
+        <item>Tradução para português do Brasil com os nomes reais das telas do HyperOS, e seletor de idioma</item>
+        <item>Versões publicadas com o APK direto, changelog e documentação completa</item>
+    </string-array>
+    <string name="credits_cts_title">parallelcc (MiCTS) e chenxiaolong (CTSLauncher)</string>
+    <string name="credits_cts_body">Mostraram como abrir o Circule para pesquisar sem root, falando direto com o serviço de assistente do Android. A técnica usada aqui é a deles.</string>
+    <string name="credits_license">O EsiGest é software livre sob a GPL-3.0, como o MiCTS e o CTSLauncher.</string>
+    <string name="credits_link_micts">MiCTS (parallelcc)</string>
+    <string name="credits_link_ctslauncher">CTSLauncher (chenxiaolong)</string>
+    <string name="credits_link_fork">EsiGest (@victoresidoro)</string>
+
+    <!-- Lista de primeiros passos -->
+    <string name="setup_title">Primeiros passos</string>
+    <string name="setup_summary_complete">Tudo pronto: seus gestos estão funcionando.</string>
+    <string name="setup_summary_blocking">Os gestos ainda não funcionam. Siga os passos na ordem.</string>
+    <string name="setup_summary_almost">Os gestos funcionam. Faltam alguns passos para conferir.</string>
+    <string name="setup_badge_complete">Tudo pronto</string>
+    <string name="setup_badge_blocking">Falta configurar</string>
+    <string name="setup_badge_almost">Quase lá</string>
+    <string name="setup_status_done">Feito</string>
+    <string name="setup_status_required">Pendente</string>
+    <string name="setup_status_unverified">Confira</string>
+    <string name="setup_status_locked">Bloqueado</string>
+    <string name="setup_action_confirm">Já fiz</string>
+    <string name="setup_locked_body">Conclua o passo anterior primeiro.</string>
+    <string name="setup_restricted_title">Permitir configurações restritas</string>
+    <string name="setup_restricted_body">Em Informações do app, na seção Configurações avançadas, ative Permitir configurações restritas. Sem isso o Android não deixa o EsiGest usar a Acessibilidade. A opção só aparece enquanto ainda não foi liberada; se ela não aparecer, toque em Já fiz.</string>
+    <string name="setup_accessibility_title">Ligar o EsiGest</string>
+    <string name="setup_accessibility_body">Em Acessibilidade, toque em EsiGest e ative Usar EsiGest.</string>
+    <string name="setup_battery_title">Economia de bateria: Nenhuma restrição</string>
+    <string name="setup_battery_body">Em Informações do app → Energia, na seção Economia de bateria, escolha Nenhuma restrição, para o HyperOS não interromper seus gestos. Se o passo continuar amarelo depois de escolher, toque em Já fiz.</string>
+    <string name="setup_lock_recents_title">Travar o EsiGest nos Recentes</string>
+    <string name="setup_lock_recents_body">Abra os Recentes, segure o card do EsiGest e toque no cadeado, para o HyperOS não encerrar os gestos quando você limpar todos os apps. O HyperOS não deixa o app conferir isso, então toque em Já fiz depois de travar.</string>
+    <string name="action_open_recents">Abrir Recentes</string>
+    <string name="alerts_card_title">Alertas</string>
+    <string name="alerts_card_on">Ativados</string>
+    <string name="alerts_card_off">Desativados</string>
+    <string name="alerts_card_body">Uma notificação discreta quando os gestos param, ou quando o sistema traz a barra de botões de volta sozinho, com um toque para resolver. O Android não deixa apps religar nenhum dos dois, então isso só encurta o caminho. Desligar o serviço você mesmo também gera o aviso.</string>
+    <string name="alerts_action_on">Ativar alertas</string>
+    <string name="alerts_action_off">Desativar alertas</string>
+    <string name="alert_channel_name">Alertas</string>
+    <string name="alert_stopped_title">Os gestos do EsiGest pararam</string>
+    <string name="alert_stopped_body">Toque para ligar de novo.</string>
+    <string name="alert_buttons_title">A barra de botões voltou</string>
+    <string name="alert_buttons_body">Toque para voltar aos gestos.</string>
+    <string name="adb_card_title">Modo ADB</string>
+    <string name="adb_card_on">Ativo</string>
+    <string name="adb_card_off">Não configurado</string>
+    <string name="adb_card_body_on">O EsiGest agora pode manter a barra de botões escondida, religar os próprios gestos depois de reiniciar ou pelo tile, e dar um tempo nos apps da lista de exceções. Pode desligar as opções do desenvolvedor de novo: a permissão deve ficar.</string>
+    <string name="adb_card_body_off">Um comando, rodado uma vez por adb (Shizuku e aShell servem para isso), deixa o EsiGest se cuidar sozinho: esconder a barra de botões quando o sistema a traz de volta, religar o próprio serviço e pausar nos apps que reclamam dele. Sem isso o EsiGest funciona como antes.</string>
+    <string name="adb_card_command_label">Comando para rodar uma vez:</string>
+    <string name="adb_card_hint_off">Na Xiaomi, ligue antes \"Depuração USB (Configurações de segurança)\" nas Opções do desenvolvedor, senão o comando é recusado.</string>
+    <string name="adb_action_copy">Copiar comando</string>
+    <string name="adb_copied">Comando copiado</string>
+    <string name="adb_toggle_hide_bar">Manter a barra de botões escondida</string>
+    <string name="adb_extras_title">Atalhos por adb (opcional)</string>
+    <string name="adb_extras_body">Cada item abaixo tem o caminho normal pelas telas do Android e, para quem usa adb, um comando equivalente para copiar. Não é obrigatório usar nenhum. O app só mostra os comandos e confere o resultado: quem roda é você. Depois de rodar, volte aqui e a lista abaixo se atualiza.</string>
+    <string name="adb_check_grant">Permissão do Modo ADB</string>
+    <string name="adb_check_battery_self">EsiGest fora da economia de bateria</string>
+    <string name="adb_check_battery_launcher">%1$s fora da economia de bateria</string>
+    <string name="adb_check_usage">Acesso de uso (para a lista de exceções)</string>
+    <string name="adb_check_ok">✓ Feito</string>
+    <string name="adb_check_pending">Pendente</string>
+    <string name="adb_check_all_done">✓ Tudo conferido: os comandos foram executados e o Android confirmou.</string>
+    <string name="adb_cmd_battery_title">Economia de bateria (EsiGest e seu launcher)</string>
+    <string name="adb_cmd_battery_alt">Sem adb: Informações do app → Energia → Economia de bateria → Nenhuma restrição, no EsiGest e no launcher. O comando faz o mesmo e ainda libera o app para rodar em segundo plano.</string>
+    <string name="adb_cmd_usage_title">Acesso de uso</string>
+    <string name="adb_cmd_usage_alt">Sem adb: use o botão de acesso de uso no card Apps em exceção, que abre a tela do sistema.</string>
+    <string name="adb_cmd_restricted_title">Configurações restritas</string>
+    <string name="adb_cmd_restricted_alt">Sem adb: Informações do app → menu ⋮ → Permitir configurações restritas. Este item o app não consegue conferir; se a chave de Acessibilidade ligar, funcionou.</string>
+    <string name="adb_toggle_restore">Religar os gestos sozinho</string>
+    <string name="pause_card_title">Apps em exceção</string>
+    <string name="pause_card_on">Ligado</string>
+    <string name="pause_card_off">Desligado</string>
+    <string name="pause_card_body">Alguns apps se recusam a funcionar com um serviço de acessibilidade ligado. Para os apps que você adicionar abaixo, o EsiGest dá um tempo enquanto estão abertos: a barra de botões volta e os gestos desligam, e os dois voltam quando você sai.</string>
+    <string name="pause_needs_adb">Precisa do Modo ADB, acima.</string>
+    <string name="pause_disclaimer">Experimental, e contorna de propósito uma verificação que alguns apps fazem. Alguns apps podem continuar recusando funcionar, e alguns podem tratar isso como um contorno de segurança e agir em cima disso (na sua conta, por exemplo). Use por sua conta e risco, e confira os termos de uso do app antes de adicioná-lo.</string>
+    <string name="pause_needs_usage">Precisa do acesso de uso, para saber quando você sai do app.</string>
+    <string name="pause_toggle">Pausar os gestos nesses apps</string>
+    <string name="pause_empty">Nenhum app na lista.</string>
+    <string name="pause_add">Adicionar app</string>
+    <string name="pause_remove">Remover %1$s</string>
+    <string name="pause_dialog_title">Escolha um app</string>
+    <string name="pause_search">Buscar apps</string>
+    <string name="pause_search_empty">Nenhum app encontrado.</string>
+    <string name="pause_dialog_close">Fechar</string>
+    <string name="pause_channel_name">Gestos pausados</string>
+    <string name="pause_notification_title">EsiGest em pausa</string>
+    <string name="pause_notification_body">Os gestos voltam quando você sair do app.</string>
+    <string name="diag_pause_notes">Registro das pausas (mais novo primeiro)</string>
+    <string name="diag_adb_mode">Modo ADB</string>
+    <string name="setup_autostart_title">Início automático em segundo plano</string>
+    <string name="setup_autostart_body">Ative para o EsiGest, para os gestos voltarem sozinhos depois de reiniciar o celular. O HyperOS não deixa o app conferir isso, então toque em Já fiz depois de ativar.</string>
+    <string name="setup_tile_action">Adicionar ao Centro de controle</string>
+    <string name="setup_usage_title">Dados de uso do app (troca de apps)</string>
+    <string name="setup_usage_body">Trocar de app pela borda inferior precisa do acesso aos Dados de uso do app, para saber qual foi o app anterior.</string>
+    <string name="setup_assistant_title">Google como App assistente digital (Circule para pesquisar)</string>
+    <string name="setup_assistant_body">O Circule para pesquisar precisa do app Google como App assistente digital, em Assistivo e voz. Se já estiver assim, toque em Já fiz.</string>
+
+    <string name="setup_action_undo">Desmarcar</string>
+
+    <!-- Card do atalho no Centro de controle -->
+    <string name="tile_card_title">Atalho no Centro de controle</string>
+    <string name="tile_card_added">Adicionado</string>
+    <string name="tile_card_missing">Recomendado</string>
+    <string name="tile_card_body">Se o HyperOS parar o serviço de gestos com a barra de botões escondida, você fica sem Voltar e sem Início, e a única saída seria reiniciar o celular. O Centro de controle continua abrindo ao deslizar do topo da tela, e este atalho mostra se seus gestos estão funcionando: se estiverem parados, um toque nele abre direto a página do EsiGest em Acessibilidade para religar.</string>
+    <string name="tile_card_manual">Se o botão abaixo não aparecer ou não fizer nada, edite o Centro de controle e adicione o atalho do EsiGest manualmente.</string>
+
+    <!-- Card da barra de botões -->
+    <string name="navigation_card_title">Barra de botões</string>
+    <string name="navigation_card_hidden">Escondida</string>
+    <string name="navigation_card_visible">Visível</string>
+    <string name="navigation_card_body">Em Modo de navegação, escolha Navegação por gestos para esconder a barra de três botões e ganhar espaço na tela. Seus gestos funcionam de qualquer jeito. Para trazer a barra de volta, escolha os botões na mesma tela.</string>
+    <string name="navigation_card_locked">Ligue o EsiGest antes (Primeiros passos): com o serviço parado, a barra escondida deixa você sem como navegar.</string>
+
+    <!-- Atalho do Centro de controle (modo de navegação) -->
+    <string name="navigation_tile_card_title">Atalho no Centro de controle (navegação)</string>
+    <string name="navigation_tile_card_body">Um segundo atalho, separado do primeiro: se o HyperOS voltar sozinho para a barra de botões, este abre a tela de modo de navegação dele num toque, sem precisar procurar nas Configurações. Ele não troca o modo sozinho, só você pode; só poupa a ida até a tela certa.</string>
+    <string name="navigation_tile_card_manual">Se o botão abaixo não aparecer ou não fizer nada, edite o Centro de controle e adicione o atalho de navegação do EsiGest manualmente.</string>
+
+    <!-- Atalho do Centro de controle -->
+    <string name="tile_active">Ativo</string>
+    <string name="tile_inactive">Parado · toque para ligar</string>
+
+    <!-- Atalho de modo de navegação -->
+    <string name="tile_navigation_label">EsiGest · Navegação</string>
+    <string name="tile_navigation_gestural">Gestos · toque para trocar</string>
+    <string name="tile_navigation_buttons">Botões · toque para trocar</string>
+    <string name="tile_navigation_unknown">Toque para abrir o modo de navegação</string>
+    <string name="recents_card_title">EsiGest nos Recentes</string>
+    <string name="recents_card_shown">Aparece</string>
+    <string name="recents_card_hidden">Escondido</string>
+    <string name="recents_card_body">Deslizar o card do EsiGest para fora dos Recentes encerra o app e para os gestos, e o Android não os religa sozinho: só voltam ao abrir o app ou puxar o painel do atalho. Para evitar, esconda o EsiGest daqui ou ligue Manter os gestos vivos, logo abaixo, que protege o app mesmo visível nos Recentes.</string>
+    <string name="recents_action_hide">Esconder dos Recentes</string>
+    <string name="recents_action_show">Mostrar nos Recentes</string>
+    <string name="tile_card_readd_hint">Se o atalho sumiu do Centro de controle (depois de reinstalar o app, por exemplo), toque em Adicionar de novo.</string>
+    <string name="setup_tile_action_again">Adicionar de novo</string>
+    <string name="alert_action_switch_on">Ligar de novo</string>
+    <string name="action_copy_log">Copiar log</string>
+    <string name="diag_log_copied">Log copiado</string>
+    <string name="keepalive_card_title">Manter os gestos vivos</string>
+    <string name="keepalive_card_on">Ligado</string>
+    <string name="keepalive_card_off">Desligado</string>
+    <string name="keepalive_card_body">Impede que deslizar o EsiGest nos Recentes encerre o app e os gestos, mesmo com ele aparecendo lá. Para isso o Android exige uma notificação: ela é silenciosa, sem ícone na barra de status, e no Modo ADB tem um botão Pausar. Esconder notificação some só com ela, e o app continua protegido. Desligado por padrão.</string>
+    <string name="keepalive_action_on">Ligar</string>
+    <string name="keepalive_action_off">Desligar</string>
+    <string name="keepalive_channel_name">Manter os gestos vivos</string>
+    <string name="keepalive_title">EsiGest</string>
+    <string name="keepalive_body_on">Gestos ativos</string>
+    <string name="keepalive_body_off">Gestos pausados</string>
+    <string name="keepalive_action_pause">Pausar</string>
+    <string name="keepalive_action_pause_timed">Pausar 10 min</string>
+    <string name="keepalive_action_resume">Ligar</string>
+    <string name="keepalive_action_hide">Esconder notificação</string>
+    <!-- 4.0 home screen: sections and search -->
+    <string name="section_title_home">Tela inicial</string>
+    <string name="section_title_gestures">Gestos</string>
+    <string name="section_summary_gestures">O que cada gesto faz, troca de apps, Circule para pesquisar, apps em exceção e ajustes finos</string>
+    <string name="section_title_bar">Barra e atalhos</string>
+    <string name="section_summary_bar">Barra de botões e atalhos do Centro de controle</string>
+    <string name="section_title_app">Avisos e app</string>
+    <string name="section_summary_app">Alertas, idioma, Recentes e manter os gestos vivos</string>
+    <string name="section_title_adb">Modo ADB</string>
+    <string name="section_summary_adb">Religar sozinho, barra escondida e comandos opcionais</string>
+    <string name="section_title_about">Diagnóstico e créditos</string>
+    <string name="section_summary_about">Registro do serviço, versão e quem ajudou</string>
+    <string name="search_hint">Buscar uma função</string>
+    <string name="search_clear">Limpar busca</string>
+    <string name="search_empty">Nada encontrado para “%1$s”</string>
+    <string name="search_empty_hint">Tente outra palavra, como “barra”, “notificação” ou “bateria”.</string>
+    <string name="action_back">Voltar</string>
+    <string name="search_kw_setup">primeiros passos configurar acessibilidade bateria início automático configurações restritas começar</string>
+    <string name="search_kw_cheatsheet">gestos borda deslizar voltar início recentes anterior próximo app o que cada gesto faz</string>
+    <string name="search_kw_appswitch">trocar apps anterior próximo último app troca rápida</string>
+    <string name="search_kw_circle">circule para pesquisar circle to search google lens segurar pressionar assistente</string>
+    <string name="search_kw_pause">exceção pausa pausar banco app detecta bloqueia nubank fgts</string>
+    <string name="search_kw_tuning">animação lente seta ponto claro escuro largura comprimento posição cima baixo clique distância borda tamanho sensibilidade vibração háptico segurar duração ajustes finos backup restaurar</string>
+    <string name="search_kw_navbar">barra de navegação botões esconder gestos hyperos</string>
+    <string name="search_kw_tile">tile atalho centro de controle configurações rápidas ligar desligar pausar</string>
+    <string name="search_kw_navtile">tile atalho navegação botões gestos alternar modo</string>
+    <string name="search_kw_alerts">alertas notificação aviso parou pararam</string>
+    <string name="search_kw_language">idioma língua português inglês</string>
+    <string name="search_kw_recents">recentes esconder card cartão deslizar fechar</string>
+    <string name="search_kw_keepalive">manter vivo notificação persistente primeiro plano recentes morre fechar encerrar pausar</string>
+    <string name="search_kw_hidenotif">esconder notificação canal silenciosa ícone</string>
+    <string name="search_kw_adb">adb shizuku ashell pm grant permissão secure settings</string>
+    <string name="search_kw_restore">religar sozinho automático restaurar reativar</string>
+    <string name="search_kw_hidebar">manter barra de botões escondida navegação</string>
+    <string name="search_kw_extras">comandos adb opcionais bateria uso restritas</string>
+    <string name="search_kw_battery">bateria economia otimização launcher nova segundo plano sem restrições</string>
+    <string name="search_kw_usage">acesso de uso dados de uso exceções</string>
+    <string name="search_kw_restricted">configurações restritas permitir acessibilidade bloqueado</string>
+    <string name="search_kw_diagnostics">diagnóstico log registro notas falha versão aparelho</string>
+    <string name="search_kw_copylog">copiar log área de transferência colar</string>
+    <string name="search_kw_credits">créditos sobre licença autor victor micts ctslauncher</string>
+    <!-- 4.1 open without gestures -->
+    <string name="pause_shortcut">Atalho sem gestos</string>
+    <string name="pause_shortcut_title">Abrir um app sem gestos</string>
+    <string name="pause_shortcut_hint">Para que serve o Atalho sem gestos: pela lista, o app abre com os gestos ligados e a pausa vem um instante depois. Alguns apps, como os de banco, conferem os serviços de acessibilidade logo ao abrir e podem perceber o EsiGest nesse instante. O atalho põe na tela inicial um ícone que desliga os gestos antes de abrir o app; eles voltam quando você sai dele. Se o app já funciona bem só com a lista, você não precisa do atalho.</string>
+    <string name="shortcut_long_label">%1$s sem gestos</string>
+    <string name="shortcut_unsupported">Seu launcher não aceita atalhos de apps.</string>
+    <string name="shortcut_app_missing">Esse app não está mais instalado.</string>
+    <string name="shortcut_needs_adb">Sem Modo ADB e acesso de uso, o app abre com os gestos ligados.</string>
+    <string name="shortcut_not_listed">Esse app não está mais na lista de exceções, então abre com os gestos ligados.</string>
+    <string name="search_kw_shortcut">atalho ícone tela inicial abrir sem gestos iniciar banco nubank</string>
+    <string name="power_title">Gestos ligados ou desligados</string>
+    <string name="power_body_on">Os gestos estão ligados. Desligue aqui e o EsiGest fica desligado, sem religar sozinho, até você ligar de novo. A barra de botões volta antes.</string>
+    <string name="power_body_off">Os gestos estão desligados e só voltam quando você ligar. A barra de botões está aparecendo.</string>
+    <string name="power_turn_off">Desligar até eu ligar</string>
+    <string name="power_turn_on">Ligar</string>
+    <string name="section_recents">Recentes</string>
+    <string name="section_recents_body">O que deslizar e segurar na borda inferior abre.</string>
+    <string name="recents_mode_system">Recentes do sistema</string>
+    <string name="recents_mode_quick_exit">Recentes do sistema, troca rápida</string>
+    <string name="recents_mode_picker">Lista de apps do EsiGest</string>
+    <string name="recents_mode_system_note">A tela de Recentes do próprio celular. Com um launcher de terceiros como Home (como o Nova), escolher um app nela mostra o app antigo e o novo empilhados por um instante: nesse caso o launcher do sistema usa uma transição simples, e nenhum app consegue mudar isso.</string>
+    <string name="recents_mode_quick_exit_note">A mesma tela de Recentes, com as escalas de animação abaixo enquanto ela está aberta, para o app escolhido aparecer sem o quadro empilhado. Elas voltam aos seus valores assim que outro app aparece. Abrir os Recentes mantém a animação. Com o launcher do sistema como Home nada é alterado.</string>
+    <string name="recents_mode_quick_exit_needs_adb">Precisa do modo ADB: sem ele o EsiGest não consegue mudar as escalas de animação, e isto funciona como os Recentes do sistema.</string>
+    <string name="recents_mode_picker_note">Lista própria do EsiGest com os apps usados nas últimas 12 horas, em ícones. O app escolhido abre direto, com a animação normal, qualquer que seja o launcher. Sem prévia das telas: o Android não as entrega a outros apps. Precisa do acesso de uso.</string>
+    <string name="label_recents_transition_scale">Animação de transição com os Recentes abertos</string>
+    <string name="label_recents_window_scale">Animação de janela com os Recentes abertos</string>
+    <string name="value_scale">%1$s×</string>
+    <string name="search_kw_recents_gesture">recentes recents multitarefa lista de apps animação escala nova launcher empilhado</string>
+    <string name="picker_title">Apps recentes</string>
+    <string name="picker_empty">Nenhum app recente ainda. A lista se forma conforme você abre apps.</string>
+    <string name="picker_no_usage_access">A lista precisa do acesso de uso, que diz ao EsiGest quais apps você abriu. Conceda e abra a lista de novo.</string>
+    <string name="recents_mode_cards">Cartões do EsiGest</string>
+    <string name="recents_mode_cards_note">Os mesmos apps recentes em cartões num carrossel, o mais novo à direita. Cada cartão é feito a partir do ícone do app: a cor dele, o logo grande no centro e o nome, sem tirar nenhum screenshot. Toque num cartão para abrir o app; deslize para cima para tirá-lo da lista até você usar o app de novo (o Android não deixa um app fechar outro). Precisa do acesso de uso.</string>
+</resources>

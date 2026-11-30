@@ -1,0 +1,51 @@
+// Copyright (C) 2026  Victor Eduardo (@victoresidoro)
+//
+// This file is part of EsiGest.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+package io.github.victoresidoro.esigest.diagnostics
+
+/**
+ * The text "Copy log" puts on the clipboard: the device and the state of the service first,
+ * then the failures and pause notes, so one paste into a message says what the phone is.
+ * Never holds more than the screen already shows, and goes nowhere on its own.
+ */
+internal object DiagnosticReport {
+
+    fun format(diagnostics: HealthCheck): String = buildString {
+        appendLine("### EsiGest ${diagnostics.appVersion}")
+        appendLine("- Device: ${diagnostics.maker} ${diagnostics.device}")
+        appendLine("- Android: ${diagnostics.androidVersion} (API ${diagnostics.apiLevel})")
+        appendLine("- HyperOS / MIUI: ${diagnostics.hyperOs ?: diagnostics.miui ?: "none"}")
+        appendLine("- Navigation: ${diagnostics.navMode.name} (${diagnostics.romFamily}, available: ${diagnostics.onXiaomi})")
+        appendLine("- Accessibility service: enabled ${diagnostics.serviceListed}, running ${diagnostics.serviceRunning}")
+        appendLine("- ADB mode: ${diagnostics.adbMode}")
+        appendLine("- Home launcher: ${diagnostics.homeLauncher} (candidates: ${diagnostics.homeCandidates})")
+        appendLine("- Strips: ${diagnostics.strips}")
+        section("Last global action failure", diagnostics.lastActionRefusal)
+        section("Last app switch failure", diagnostics.lastSwitchProblem)
+        section("Last recorded failure", diagnostics.lastCrash)
+        section("Pause notes", diagnostics.pauseNotes)
+        section("System snapshot", diagnostics.systemSnapshot)
+        section("Trace (oldest first)", diagnostics.trace)
+    }.trimEnd()
+
+    private fun StringBuilder.section(title: String, text: String?) {
+        if (text.isNullOrBlank()) return
+        appendLine()
+        appendLine("#### $title")
+        appendLine(text.trim())
+    }
+}

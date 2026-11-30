@@ -1,0 +1,67 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices"
+  ],
+  "reviewers": [
+    "VictorEsidoro"
+  ],
+  "assignAutomerge": true,
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "gitIgnoredAuthors": [
+    "41898282+github-actions[bot]@users.noreply.github.com"
+  ],
+  "packageRules": [
+    {
+      "description": "Android Gradle Plugin and Gradle move together",
+      "groupName": "android-gradle",
+      "matchPackageNames": [
+        "com.android.application",
+        "com.android.tools.build:gradle",
+        "gradle"
+      ]
+    },
+    {
+      "description": "Kotlin and its Compose compiler plugin must stay on the same version",
+      "groupName": "kotlin",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin.plugin.compose",
+        "/^org.jetbrains.kotlin:/",
+        "/^org.jetbrains.kotlinx:/"
+      ]
+    },
+    {
+      "groupName": "androidx",
+      "matchPackageNames": [
+        "/^androidx\\./"
+      ]
+    },
+    {
+      "description": "Auto-merge all minor, patch, pin, and digest updates",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "addLabels": ["automerge"],
+      "automerge": true,
+      "platformAutomerge": true
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Update the Gradle version pinned in the dev container",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^docker/dev\\.Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG GRADLE_VERSION=\"(?<currentValue>.*?)\""
+      ],
+      "datasourceTemplate": "gradle-version",
+      "depNameTemplate": "gradle"
+    }
+  ]
+}

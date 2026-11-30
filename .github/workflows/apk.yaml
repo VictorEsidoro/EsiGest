@@ -1,0 +1,219 @@
+# Builds EsiGest's signed APK. On main it publishes the version as a GitHub Release; on dev/**
+# branches it publishes the test build as a pre-release of its own, for a direct download.
+#
+# Signing uses these repository secrets:
+#   ANDROID_KEYSTORE_B64  the keystore, base64-encoded
+#   KEYSTORE_PASSWORD     its store and key password (the key inside it is named "hypergesture")
+
+name: EsiGest APK
+
+on:
+  push:
+    branches:
+      - "main"
+      # Work in progress: tested, built and published as a pre-release, never as a version.
+      - "dev/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Brasília time, so the files inside downloaded artifacts carry the maintainer's clock
+  # instead of UTC (zip stores local time with no zone).
+  TZ: America/Sao_Paulo
+
+jobs:
+  checks:
+    name: Unit tests and lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/toolchain
+      - name: Cache the Gradle downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/ci-cache/gradle
+          key: gradle-${{ hashFiles('build.gradle.kts', 'settings.gradle.kts', 'app/build.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: gradle-
+      - name: Unit tests and lint
+        run: |
+          set -o pipefail
+          mkdir -p ~/ci-cache/gradle
+          docker run --rm -v "${PWD}:/workspace" -w /workspace \
+            -v "${HOME}/ci-cache/gradle:/cache/gradle" -e GRADLE_USER_HOME=/cache/gradle \
+            esigest-toolchain gradle --no-daemon testDebugUnitTest lintDebug 2>&1 | tee build.log
+      # Logs are not always at hand where the build is reviewed, so the compiler, test and
+      # lint errors are repeated as one annotation on the run's summary page.
+      - name: Surface build errors
+        if: failure()
+        run: |
+          {
+            grep -E '^e: |FAILED|Exception|Error:|error:' build.log || true
+            find app/build/reports -name 'lint-results-*.txt' -exec grep -E -A3 'Error' {} + 2>/dev/null || true
+          } | head -80 >errors.txt
+          if test -s errors.txt; then
+            echo "::error title=Build errors::$(sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g' errors.txt)"
+          fi
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: reports
+          path: app/build/reports/
+          retention-days: 7
+
+  release-apk:
+    name: Signed release APK
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/toolchain
+      - name: Restore keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 --decode >android.keystore
+      # An unsigned or throwaway-signed APK would not install over the previous one, so a
+      # missing secret stops the run instead of producing one.
+      - name: Verify signing material is present
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          test -s android.keystore || {
+            echo '::error::ANDROID_KEYSTORE_B64 is missing or not valid base64' && exit 1
+          }
+          test -n "${KEYSTORE_PASSWORD}" || {
+            echo '::error::KEYSTORE_PASSWORD is missing' && exit 1
+          }
+      - name: Read the version
+        id: version
+        run: |
+          version="$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          test -n "${version}"
+          echo "version=${version}" >>"${GITHUB_OUTPUT}"
+      - name: Build signed APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          # The toolchain step above filled this cache, so the release build reuses its layers.
+          EXTRA_BUILD_ARGS: --cache-from type=local,src=/tmp/buildx-cache
+        run: ./scripts/build-apk.sh "${{ steps.version.outputs.version }}"
+      - name: Verify the APK signature
+        run: |
+          docker run --rm --entrypoint bash \
+            -v "${PWD}:/apk:ro" \
+            esigest-toolchain \
+            -c 'set -e
+              apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort | tail -n1)"
+              "${apksigner}" verify --print-certs /apk/esigest.apk'
+      - name: Name the APK after its version
+        run: mv esigest.apk "esigest-${{ steps.version.outputs.version }}.apk"
+      - name: Upload the release APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: esigest-${{ steps.version.outputs.version }}
+          path: esigest-${{ steps.version.outputs.version }}.apk
+          if-no-files-found: error
+          retention-days: 90
+
+  # Publishes a GitHub Release with the APK attached as-is (artifacts are always zipped).
+  # One release per versionName: bump it to publish again. The tag is created with
+  # GITHUB_TOKEN, which by design starts no other workflow.
+  publish:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    # The APK is built alongside the checks to save time; publishing still needs both to pass.
+    needs: [checks, release-apk]
+    # Only main publishes a version; dev/** builds become pre-releases below.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Read the version and look for an existing release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(sed -n 's/^[[:space:]]*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          echo "version=${version}" >>"${GITHUB_OUTPUT}"
+          if gh release view "v${version}" >/dev/null 2>&1; then
+            echo "exists=true" >>"${GITHUB_OUTPUT}"
+            echo "::notice::Release v${version} already exists; bump versionName to publish a new one."
+          else
+            echo "exists=false" >>"${GITHUB_OUTPUT}"
+          fi
+      - name: Extract this version's changelog
+        if: steps.release.outputs.exists == 'false'
+        run: |
+          awk -v v="## ${{ steps.release.outputs.version }}" '
+            $0 == v { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md >release-notes.md
+          test -s release-notes.md
+      - name: Download the release APK
+        if: steps.release.outputs.exists == 'false'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: esigest-${{ steps.release.outputs.version }}
+      # Two identical files: EsiGest-<version>.apk tells people which version they downloaded,
+      # and the fixed esigest.apk keeps .../releases/latest/download/esigest.apk valid forever.
+      - name: Name the APK for the release
+        if: steps.release.outputs.exists == 'false'
+        run: |
+          cp "esigest-${{ steps.release.outputs.version }}.apk" "EsiGest-${{ steps.release.outputs.version }}.apk"
+          mv "esigest-${{ steps.release.outputs.version }}.apk" esigest.apk
+      - name: Run softprops/action-gh-release
+        if: steps.release.outputs.exists == 'false'
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
+        with:
+          tag_name: v${{ steps.release.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: EsiGest ${{ steps.release.outputs.version }}
+          body_path: release-notes.md
+          files: |
+            EsiGest-${{ steps.release.outputs.version }}.apk
+            esigest.apk
+          make_latest: true
+
+  # A direct, login-free download link for each test build (artifacts need a GitHub sign-in and
+  # come zipped): a pre-release tagged with the test version, e.g. v1.0.0-test.1, holding
+  # EsiGest-1.0.0-test.1.apk. Building the same test version again replaces its APK. Being a
+  # pre-release, it never becomes the "latest" release.
+  publish-test:
+    name: Publish test pre-release
+    runs-on: ubuntu-latest
+    needs: [checks, release-apk]
+    if: startsWith(github.ref, 'refs/heads/dev/')
+    concurrency:
+      group: test-release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.release-apk.outputs.version }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - name: Download the release APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: esigest-${{ needs.release-apk.outputs.version }}
+      - name: Publish the pre-release
+        run: |
+          apk="EsiGest-${VERSION}.apk"
+          mv "esigest-${VERSION}.apk" "${apk}"
+          notes="Test build ${VERSION} from branch ${BRANCH} (commit ${GITHUB_SHA:0:7}). A pre-release for testing, not a published version."
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" "${apk}" --clobber
+            gh release edit "v${VERSION}" --notes "${notes}"
+          else
+            gh release create "v${VERSION}" "${apk}" \
+              --prerelease \
+              --target "${GITHUB_SHA}" \
+              --title "EsiGest alpha ${VERSION}" \
+              --notes "${notes}"
+          fi

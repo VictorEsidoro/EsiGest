@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026  Victor Eduardo (@victoresidoro)
+
+  This file is part of EsiGest.
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      Nothing here reaches the network or the user's files, and drawing over other apps is
+      not asked for: the strips are accessibility overlays. The boot broadcast is for the
+      navigation bar alone; Android binds the accessibility service again on its own.
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Opt-in alerts when the gestures stop or the button bar returns; asked only when the
+         user turns them on, and never used for anything else. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      ADB mode, optional: never prompts and is never granted at install. The user runs
+      `pm grant` once over adb, and only then can the app hide the button bar and switch its
+      own accessibility service back on or off.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- The pause watcher: alive only while the gestures are paused for an app. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Light and strong vibration; granted at install, never prompts. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!--
+      Usage access tells which apps were in front, in order, for switching apps and for the
+      own Recents. The user turns it on by hand; without it those say so instead of failing quietly.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!--
+      Declared so the launcher apps and the default Home are visible to the app (Android 11
+      package visibility); otherwise their launch intents read as missing and the recent apps
+      shrink to the few system packages every app can see.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- Names the default launcher in the optional battery command. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <!-- Lets the tile check that EsiGest's own Accessibility page exists before
+             sending the user there; the full Accessibility list is the fallback. -->
+        <intent>
+            <action android:name="android.settings.ACCESSIBILITY_DETAILS_SETTINGS" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.EsiGest">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Opened only by EsiGest's own home screen shortcuts ("open without gestures"). No
+             screen of its own; kept out of Recents and of the app's task. -->
+        <activity
+            android:name=".shortcut.OpenWithoutGesturesActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- EsiGest's own Recents list, opened by the Recents gesture when chosen. Kept out of
+             Recents, in a task of its own, and closed as soon as it is left. -->
+        <activity
+            android:name=".picker.AppPickerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="" />
+
+        <!-- The same list as cards in a carousel, over the app that was in front. -->
+        <activity
+            android:name=".picker.AppCardsActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.EsiGest.Overlay" />
+
+        <!-- exported so the system can bind it; the permission limits that to the system. -->
+        <service
+            android:name=".service.EsiGestAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Optional: keeps the gestures alive when the app is swiped away in Recents. -->
+        <service
+            android:name=".service.KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the edge gesture service process alive while gestures are on, at the user's choice" />
+        </service>
+
+        <!-- Foreground only while the gestures are paused for an app on the exception list. -->
+        <service
+            android:name=".service.ExceptionWatchService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Watches which app is in front so the accessibility service can be switched back on when the user leaves an app that does not allow it" />
+        </service>
+
+        <!-- Control Center tile: the way back to Accessibility when the bar is hidden. -->
+        <service
+            android:name=".setup.GestureTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Second, independent Control Center tile: opens HyperOS's navigation-mode screen
+             in one tap if the bar ever comes back on its own. -->
+        <service
+            android:name=".setup.NavigationModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_navigation_tile"
+            android:label="@string/tile_navigation_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Woken by Android when the enabled accessibility services change, even with the
+             process dead, so ADB mode can put the gestures back without polling. -->
+        <service
+            android:name=".service.RecoveryJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- The "Switch back on" button of the stopped notification. -->
+        <receiver
+            android:name=".service.AlertActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".boot.BootCompletedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -29,12 +29,12 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000"
-        android:pathData="M68,30 H42 V78 H68" />
+        android:pathData="M72,30 H48 V78 H72" />
     <path
         android:strokeColor="#FF000000"
         android:strokeWidth="3"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000"
-        android:pathData="M75,54 H33 M39,48 L33,54 L39,60" />
+        android:pathData="M74,54 H32 M38,48 L32,54 L38,60" />
 </vector>

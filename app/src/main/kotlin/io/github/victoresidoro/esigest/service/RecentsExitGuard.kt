@@ -21,6 +21,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Handler
+import android.os.SystemClock
 import android.provider.Settings
 import io.github.victoresidoro.esigest.diagnostics.Trace
 import io.github.victoresidoro.esigest.navigation.SystemNavigation
@@ -50,6 +51,7 @@ internal class RecentsExitGuard(
 
     private var active = false
     private var scaled = false
+    private var openedAtMs = 0L
     private var transitionScale = 0f
     private var windowScale = 0f
     private val applyScale = Runnable { setScales() }
@@ -74,6 +76,7 @@ internal class RecentsExitGuard(
             saveOriginals()
             pause()?.holdWide(true)
         }
+        openedAtMs = SystemClock.uptimeMillis()
         handler.removeCallbacks(finish)
         handler.removeCallbacks(applyScale)
         handler.removeCallbacks(timeout)
@@ -82,11 +85,18 @@ internal class RecentsExitGuard(
         handler.postDelayed(timeout, SESSION_MAX_MS)
     }
 
-    /** A window came to the front. Anything but the launcher or the system UI ends Recents. */
+    /**
+     * A window came to the front. Recents itself is made of several windows (the launcher, its
+     * app search panel, the Google search bar), so those never end it; any other app does.
+     */
     fun windowShown(packageName: String) {
         if (!active) return
-        if (packageName == SYSTEM_LAUNCHER || packageName in IGNORED) return
+        if (packageName in RECENTS_PARTS || packageName in IGNORED) return
         if (!scaled) {
+            // Windows that come up with Recents itself, or the app it was opened over still
+            // settling, are not the user leaving.
+            if (packageName in ENTRY_WINDOWS) return
+            if (SystemClock.uptimeMillis() - openedAtMs < ENTRY_SETTLE_MS) return
             // Left Recents before the scales were touched: nothing to hide, nothing to undo.
             end("left before scaling")
             return
@@ -165,7 +175,12 @@ internal class RecentsExitGuard(
         const val KEY_TRANSITION = "transition"
         const val KEY_WINDOW = "window"
         const val SYSTEM_LAUNCHER = "com.mi.android.globallauncher"
+        /** Seen in the trace as soon as HyperOS Recents opens: the launcher and its app search. */
+        val RECENTS_PARTS = setOf(SYSTEM_LAUNCHER, "com.mi.appfinder", "com.miui.home")
+        /** Also comes up with Recents, but is an app the user may pick, so it counts once scaled. */
+        val ENTRY_WINDOWS = setOf("com.google.android.googlequicksearchbox")
         val IGNORED = setOf("com.android.systemui", "android")
+        const val ENTRY_SETTLE_MS = 300L
         const val ENTRY_MS = 800L
         const val RESTORE_DELAY_MS = 600L
         const val SESSION_MAX_MS = 90_000L

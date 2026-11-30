@@ -23,6 +23,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -54,10 +55,10 @@ internal object CardLooks {
         if (icon is AdaptiveIconDrawable) {
             // The foreground spans 108 units of which the middle 72 are the logo, so drawing it
             // 1.5 times the logo size leaves the logo itself at logoPx.
-            val logo = icon.foreground?.let { render(it, (logoPx * FOREGROUND_SCALE).toInt()) }
+            val logo = icon.foreground?.let { render(it, sharpSize(it, (logoPx * FOREGROUND_SCALE).toInt())) }
             return look(label, icon.background?.let(::colorOf) ?: Color.WHITE, logo)
         }
-        val logo = render(icon, logoPx)
+        val logo = render(icon, sharpSize(icon, logoPx))
         val splash = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashColor(context, packageName) else null
         val color = splash?.takeUnless(::isNeutral) ?: logo?.let(::dominant) ?: Color.DKGRAY
         return look(label, color, logo)
@@ -76,6 +77,16 @@ internal object CardLooks {
                 .getDrawableForDensity(info.icon, DisplayMetrics.DENSITY_XXXHIGH, null)
         }.getOrNull()
         return dense ?: runCatching { packageManager.getApplicationIcon(packageName) }.getOrNull()
+    }
+
+    /**
+     * The size to draw [drawable] at: [wanted], unless it is a picture smaller than that, which
+     * would only blur when enlarged; then its own size, the sharpest it can be. A vector has no
+     * such limit.
+     */
+    private fun sharpSize(drawable: Drawable, wanted: Int): Int {
+        val native = (drawable as? BitmapDrawable)?.bitmap?.width ?: return wanted
+        return minOf(wanted, native)
     }
 
     private fun look(label: String, color: Int, logo: Bitmap?): CardLook {

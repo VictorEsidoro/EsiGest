@@ -20,10 +20,12 @@ package io.github.victoresidoro.esigest.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 
 // The palette comes from the launcher icon: a slate ground and a light-blue swipe arc. Every
 // colour role is set on purpose, since leaving some out lets them fall back to the purple
@@ -114,5 +116,21 @@ fun EsiGestTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(colorScheme = if (darkTheme) DarkScheme else LightScheme, content = content)
+    MaterialTheme(
+        colorScheme = if (darkTheme) DarkScheme else LightScheme,
+        typography = JustifiedTypography,
+        content = content,
+    )
+}
+
+/**
+ * Every running text in the app is justified. A single line looks the same either way, and
+ * text that has to be centred (a card's name, a title) says so where it is drawn.
+ */
+private val JustifiedTypography: Typography = Typography().run {
+    copy(
+        bodyLarge = bodyLarge.copy(textAlign = TextAlign.Justify),
+        bodyMedium = bodyMedium.copy(textAlign = TextAlign.Justify),
+        bodySmall = bodySmall.copy(textAlign = TextAlign.Justify),
+    )
 }

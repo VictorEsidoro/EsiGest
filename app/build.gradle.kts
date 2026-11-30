@@ -32,8 +32,8 @@ android {
         // The strips are placed from WindowMetrics insets, which start at Android 11.
         minSdk = 30
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.0-test.2"
+        versionCode = 3
+        versionName = "1.0.0-test.3"
     }
 
     // CI writes the keystore from a secret; a local build without one is left unsigned.

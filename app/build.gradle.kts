@@ -33,7 +33,7 @@ android {
         minSdk = 30
         targetSdk = 37
         versionCode = 3
-        versionName = "1.0.0-test.3"
+        versionName = "1.0.0-test.4"
     }
 
     // CI writes the keystore from a secret; a local build without one is left unsigned.

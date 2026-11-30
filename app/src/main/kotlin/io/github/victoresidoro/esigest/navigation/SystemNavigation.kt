@@ -64,6 +64,12 @@ object SystemNavigation {
      * older plain page ("Modo de navegação") where picking another mode does nothing on
      * HyperOS; the gear on that page leads to this one, which is where the choice is applied.
      */
+    private val MODE_PICKER = ComponentName(
+        "com.mi.android.globallauncher",
+        "com.miui.home.recents.settings.NavigationBarTypeActivity",
+    )
+
+    /** The "Navigation by gestures" sub-screen, kept as a fallback. */
     private val MODE_SCREEN = ComponentName(
         "com.android.settings",
         "com.android.settings.Settings\$GestureNavigationSettingsActivity",
@@ -74,6 +80,7 @@ object SystemNavigation {
         if (!onXiaomiRom()) return false
         val flags = Intent.FLAG_ACTIVITY_NEW_TASK
         val attempts = listOf(
+            Intent().setComponent(MODE_PICKER).addFlags(flags),
             Intent().setComponent(MODE_SCREEN).addFlags(flags),
             Intent(MODE_SCREEN_ACTION).addFlags(flags),
         )

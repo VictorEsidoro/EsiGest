@@ -54,7 +54,6 @@ internal class RecentsExitGuard(
     private var openedAtMs = 0L
     private var transitionScale = 0f
     private var windowScale = 0f
-    private val applyScale = Runnable { setScales() }
     private val finish = Runnable { end("window left Recents") }
     private val timeout = Runnable { end("timeout") }
 
@@ -78,10 +77,9 @@ internal class RecentsExitGuard(
         }
         openedAtMs = SystemClock.uptimeMillis()
         handler.removeCallbacks(finish)
-        handler.removeCallbacks(applyScale)
         handler.removeCallbacks(timeout)
-        // After the entry: it is already right, and a 0 scale would cut it short.
-        handler.postDelayed(applyScale, ENTRY_MS)
+        // At once: a card tapped right after Recents opens must already find the scale lowered.
+        setScales()
         handler.postDelayed(timeout, SESSION_MAX_MS)
     }
 
@@ -92,12 +90,13 @@ internal class RecentsExitGuard(
     fun windowShown(packageName: String) {
         if (!active) return
         if (packageName in RECENTS_PARTS || packageName in IGNORED) return
+        // Windows that come up with Recents itself, or the app it was opened over still
+        // settling, are not the user leaving.
+        val sinceOpen = SystemClock.uptimeMillis() - openedAtMs
+        if (sinceOpen < ENTRY_SETTLE_MS) return
+        if (packageName in ENTRY_WINDOWS && sinceOpen < ENTRY_MS) return
         if (!scaled) {
-            // Windows that come up with Recents itself, or the app it was opened over still
-            // settling, are not the user leaving.
-            if (packageName in ENTRY_WINDOWS) return
-            if (SystemClock.uptimeMillis() - openedAtMs < ENTRY_SETTLE_MS) return
-            // Left Recents before the scales were touched: nothing to hide, nothing to undo.
+            // The write failed: nothing to hide, nothing to undo.
             end("left before scaling")
             return
         }
@@ -110,7 +109,6 @@ internal class RecentsExitGuard(
     }
 
     private fun end(reason: String) {
-        handler.removeCallbacks(applyScale)
         handler.removeCallbacks(finish)
         handler.removeCallbacks(timeout)
         active = false

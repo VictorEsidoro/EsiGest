@@ -144,4 +144,14 @@ class TraceLogTest {
 
         assertEquals("-0 s  RIGHT touch 40 ms, 0 moves: unused (STILL), replayed", log.lines(1_900).last())
     }
+
+    @Test
+    fun `every added line is also handed to the persistence callback`() {
+        val saved = mutableListOf<String>()
+        val log = TraceLog(onAdd = { _, text -> saved += text })
+
+        log.note(1_000, "BOTTOM touch 300 ms, 20 moves: Recents")
+
+        assertEquals(listOf("BOTTOM touch 300 ms, 20 moves: Recents"), saved)
+    }
 }

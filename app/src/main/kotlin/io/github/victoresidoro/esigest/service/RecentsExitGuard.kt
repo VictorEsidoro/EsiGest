@@ -21,6 +21,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.SystemClock
 import android.provider.Settings
 import io.github.victoresidoro.esigest.diagnostics.Trace
@@ -49,8 +50,14 @@ internal class RecentsExitGuard(
     private val context = context.applicationContext
     private val preferences = this.context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    private var active = false
-    private var scaled = false
+    @Volatile private var active = false
+    @Volatile private var scaled = false
+
+    /**
+     * Every write to the system settings goes through this one thread, in order: a slow
+     * settings provider must never hold up the service's main thread, and the system with it.
+     */
+    private val io = Handler(HandlerThread("esigest-recents-guard").apply { start() }.looper)
     private var openedAtMs = 0L
     private var transitionScale = 0f
     private var windowScale = 0f
@@ -59,7 +66,9 @@ internal class RecentsExitGuard(
 
     /** A run that died with the scales at 0 leaves the originals on disk: put them back. */
     fun restoreLeftovers() {
-        if (preferences.getBoolean(KEY_PENDING, false)) restoreOriginals("left over from an earlier run")
+        io.post {
+            if (preferences.getBoolean(KEY_PENDING, false)) restoreOriginals("left over from an earlier run")
+        }
     }
 
     /**
@@ -72,14 +81,16 @@ internal class RecentsExitGuard(
         windowScale = window
         if (!active) {
             active = true
-            saveOriginals()
             pause()?.holdWide(true)
         }
         openedAtMs = SystemClock.uptimeMillis()
         handler.removeCallbacks(finish)
         handler.removeCallbacks(timeout)
         // At once: a card tapped right after Recents opens must already find the scale lowered.
-        setScales()
+        io.post {
+            saveOriginals()
+            setScales()
+        }
         handler.postDelayed(timeout, SESSION_MAX_MS)
     }
 
@@ -113,7 +124,9 @@ internal class RecentsExitGuard(
         handler.removeCallbacks(timeout)
         active = false
         pause()?.holdWide(false)
-        if (scaled || preferences.getBoolean(KEY_PENDING, false)) restoreOriginals(reason)
+        io.post {
+            if (scaled || preferences.getBoolean(KEY_PENDING, false)) restoreOriginals(reason)
+        }
     }
 
     private fun worthwhile(): Boolean =
@@ -140,12 +153,16 @@ internal class RecentsExitGuard(
     private fun read(key: String): Float =
         runCatching { Settings.Global.getFloat(context.contentResolver, key) }.getOrDefault(1f)
 
+    /** A write per value that really changes: the system reacts to each one. */
+    private fun put(key: String, value: Float) {
+        if (read(key) != value) Settings.Global.putFloat(context.contentResolver, key, value)
+    }
+
     private fun setScales() {
         if (!active) return
         val written = runCatching {
-            val resolver = context.contentResolver
-            Settings.Global.putFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, transitionScale)
-            Settings.Global.putFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, windowScale)
+            put(Settings.Global.TRANSITION_ANIMATION_SCALE, transitionScale)
+            put(Settings.Global.WINDOW_ANIMATION_SCALE, windowScale)
             true
         }.getOrDefault(false)
         scaled = written
@@ -156,9 +173,8 @@ internal class RecentsExitGuard(
         val transition = preferences.getFloat(KEY_TRANSITION, 1f)
         val window = preferences.getFloat(KEY_WINDOW, 1f)
         val written = runCatching {
-            val resolver = context.contentResolver
-            Settings.Global.putFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, transition)
-            Settings.Global.putFloat(resolver, Settings.Global.WINDOW_ANIMATION_SCALE, window)
+            put(Settings.Global.TRANSITION_ANIMATION_SCALE, transition)
+            put(Settings.Global.WINDOW_ANIMATION_SCALE, window)
             true
         }.getOrDefault(false)
         scaled = false

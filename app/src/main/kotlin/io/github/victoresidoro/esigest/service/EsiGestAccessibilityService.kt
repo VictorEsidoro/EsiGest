@@ -131,6 +131,7 @@ class EsiGestAccessibilityService : AccessibilityService() {
      */
     override fun onServiceConnected() {
         super.onServiceConnected()
+        io.github.victoresidoro.esigest.diagnostics.Trace.persistTo(filesDir)
         instance = this
         SetupStore(this).let { store ->
             val updatedAt = runCatching { packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(0L)

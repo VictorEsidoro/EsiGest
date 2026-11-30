@@ -20,6 +20,8 @@ The first version of EsiGest: edge gesture navigation for HyperOS that works wit
 - The First steps checklist, ordered and colour-coded, that opens each system screen the setup needs.
 - Control Center shortcuts: one that shows whether the gestures run and brings them back, and one that opens HyperOS's "System navigation" screen (Gestures / Buttons picker).
 - Optional ADB mode (one `pm grant` of `WRITE_SECURE_SETTINGS`): keeps the button bar hidden, switches the gestures back on by themselves, pauses them for the apps on an exception list, and makes the Control Center shortcut an on/off switch for the gestures.
+- The gesture trace is also saved to the app's own storage with clock times, so "Copy log" still shows the last lines after a restart or a system freeze, with no command needed.
+- The animation scales for System Recents, quick switch are written off the main thread, in order, and only when a value really changes.
 - All running text in the app is justified.
 - Edge animations (lens, lens with arrow, dot), side edges with their own length and position, vibration in three strengths with an optional extra click, alerts when the gestures stop, "Keep the gestures alive", a search box over the settings, backup and restore of the settings (AnyGest backups are read too), Diagnostics with a copyable log, and Portuguese and English with a language picker.
 
@@ -39,5 +41,7 @@ A primeira versão do EsiGest: navegação por gestos nas bordas para o HyperOS,
 - Lista de Primeiros passos, em ordem e com cores, que abre cada tela do sistema que a configuração pede.
 - Atalhos no Centro de controle: um que mostra se os gestos estão rodando e os traz de volta, e outro que abre a tela "Navegação do sistema" do HyperOS (Gestos / Botões).
 - Modo ADB opcional (um `pm grant` de `WRITE_SECURE_SETTINGS`): mantém a barra de botões escondida, religa os gestos sozinho, pausa os gestos nos apps de uma lista de exceções e transforma o atalho do Centro de controle num liga/desliga dos gestos.
+- O trace dos gestos também é salvo no armazenamento do próprio app, com a hora, para o "Copiar log" mostrar as últimas linhas depois de um reinício ou de um travamento do sistema, sem precisar de comando.
+- As escalas de animação dos Recentes do sistema, troca rápida são gravadas fora da thread principal, em ordem, e só quando um valor realmente muda.
 - Todo o texto corrido do app é justificado.
 - Animações nas bordas (lente, lente com seta, ponto), bordas laterais com comprimento e posição próprios, vibração em três intensidades com clique extra opcional, alertas quando os gestos param, "Manter os gestos vivos", caixa de busca nas configurações, backup e restauração das configurações (lê também backups do AnyGest), Diagnóstico com log para copiar, e português e inglês com seletor de idioma.

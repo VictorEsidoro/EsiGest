@@ -25,7 +25,11 @@ import android.os.SystemClock
  * touch to action, how long `performGlobalAction` itself took, and how long until the
  * first window change followed.
  */
-internal class TraceLog(private val capacity: Int = 120) {
+internal class TraceLog(
+    private val capacity: Int = 120,
+    /** Told of every line as it is added, with the time it happened. */
+    private val onAdd: ((atMs: Long, text: String) -> Unit)? = null,
+) {
 
     private class Entry(val atMs: Long, val text: String)
     private class Waiting(val startedMs: Long, val action: String) {
@@ -104,6 +108,7 @@ internal class TraceLog(private val capacity: Int = 120) {
 
     private fun add(atMs: Long, text: String) {
         entries.addLast(Entry(atMs, text))
+        onAdd?.invoke(atMs, text)
         while (entries.size > capacity) entries.removeFirst()
     }
 
@@ -120,7 +125,47 @@ internal class TraceLog(private val capacity: Int = 120) {
 
 /** The process-wide log; times are `uptimeMillis`, the clock accessibility events carry. */
 internal object Trace {
-    private val log = TraceLog()
+    private val log = TraceLog(onAdd = { atMs, text -> persist(atMs, text) })
+    private val executor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "esigest-trace-file").apply { isDaemon = true }
+    }
+    @Volatile private var file: java.io.File? = null
+
+    /**
+     * Keeps every line on disk as well, with the clock time: a freeze that takes the process
+     * down (or a system that stalls before "Copy log" can be pressed) leaves the trace behind
+     * for the next run to show.
+     */
+    fun persistTo(dir: java.io.File) {
+        file = java.io.File(dir, FILE_NAME)
+    }
+
+    private fun persist(atMs: Long, text: String) {
+        val target = file ?: return
+        val wall = System.currentTimeMillis() - (SystemClock.uptimeMillis() - atMs)
+        val line = java.text.SimpleDateFormat("MM-dd HH:mm:ss.SSS", java.util.Locale.ROOT)
+            .format(java.util.Date(wall)) + "  " + text + "\n"
+        executor.execute {
+            runCatching {
+                if (target.length() > MAX_FILE_BYTES) {
+                    target.renameTo(java.io.File(target.parentFile, "$FILE_NAME.old"))
+                }
+                target.appendText(line)
+            }
+        }
+    }
+
+    /** The last lines kept on disk, oldest first, across the current file and the one before. */
+    fun saved(dir: java.io.File, maxLines: Int = SAVED_LINES): String? = runCatching {
+        val old = java.io.File(dir, "$FILE_NAME.old")
+        val current = java.io.File(dir, FILE_NAME)
+        val lines = listOf(old, current).filter { it.exists() }.flatMap { it.readLines() }
+        lines.takeLast(maxLines).joinToString("\n").ifBlank { null }
+    }.getOrNull()
+
+    private const val FILE_NAME = "trace.log"
+    private const val MAX_FILE_BYTES = 96 * 1024L
+    private const val SAVED_LINES = 250
 
     fun touchDown() = log.touchDown(SystemClock.uptimeMillis())
 

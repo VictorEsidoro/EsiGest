@@ -67,6 +67,8 @@ data class HealthCheck(
     val systemSnapshot: String? = null,
     /** Recent gestures with their timings, oldest first, or null before the first. */
     val trace: String? = null,
+    /** The same trace kept on disk, with clock times, so it outlives a restart or a freeze. */
+    val savedTrace: String? = null,
 ) {
     companion object {
         private const val UNKNOWN = "unknown"
@@ -96,6 +98,7 @@ data class HealthCheck(
                 pauseNotes = SetupStore(context).pauseNotes,
                 systemSnapshot = SystemSnapshot.collect(context),
                 trace = Trace.report(),
+                savedTrace = Trace.saved(context.filesDir),
             )
         }
 

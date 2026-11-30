@@ -40,6 +40,7 @@ internal object DiagnosticReport {
         section("Pause notes", diagnostics.pauseNotes)
         section("System snapshot", diagnostics.systemSnapshot)
         section("Trace (oldest first)", diagnostics.trace)
+        section("Trace saved on disk (clock time, last 250 lines)", diagnostics.savedTrace)
     }.trimEnd()
 
     private fun StringBuilder.section(title: String, text: String?) {

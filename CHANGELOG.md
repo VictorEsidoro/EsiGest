@@ -25,6 +25,10 @@ The first version of EsiGest: edge gesture navigation for HyperOS that works wit
 - All running text in the app is justified.
 - Edge animations (lens, lens with arrow, dot), side edges with their own length and position, vibration in three strengths with an optional extra click, alerts when the gestures stop, "Keep the gestures alive", a search box over the settings, backup and restore of the settings (AnyGest backups are read too), Diagnostics with a copyable log, and Portuguese and English with a language picker.
 
+### Fixed
+
+- A thin bottom strip no longer covers 52 dp of the app's own bottom bar: it is now the edge width above the gesture zone the system reports, keeping the old floor only when that zone reads 0. The idea of measuring the zone is from HyperGesture (h3nc4, commit 9648299).
+
 ### Português
 
 A primeira versão do EsiGest: navegação por gestos nas bordas para o HyperOS, que funciona com qualquer launcher e sem root.
@@ -45,3 +49,7 @@ A primeira versão do EsiGest: navegação por gestos nas bordas para o HyperOS,
 - As escalas de animação dos Recentes do sistema, troca rápida são gravadas fora da thread principal, em ordem, e só quando um valor realmente muda.
 - Todo o texto corrido do app é justificado.
 - Animações nas bordas (lente, lente com seta, ponto), bordas laterais com comprimento e posição próprios, vibração em três intensidades com clique extra opcional, alertas quando os gestos param, "Manter os gestos vivos", caixa de busca nas configurações, backup e restauração das configurações (lê também backups do AnyGest), Diagnóstico com log para copiar, e português e inglês com seletor de idioma.
+
+#### Corrigido
+
+- A faixa de baixo fina não cobre mais 52 dp da barra inferior dos apps: agora ela é a largura da borda acima da zona de gesto que o sistema informa, e o piso antigo só vale quando essa zona vem zerada. A ideia de medir a zona é do HyperGesture (h3nc4, commit 9648299).

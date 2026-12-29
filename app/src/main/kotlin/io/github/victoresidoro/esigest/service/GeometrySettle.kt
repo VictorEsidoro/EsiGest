@@ -53,6 +53,7 @@ internal fun DisplayFrame.describeChangeTo(new: DisplayFrame): String? {
         if (barLeft != new.barLeft) add("left inset $barLeft->${new.barLeft}")
         if (barRight != new.barRight) add("right inset $barRight->${new.barRight}")
         if (barBottom != new.barBottom) add("bottom inset $barBottom->${new.barBottom}")
+        if (gestureBottom != new.gestureBottom) add("gesture zone $gestureBottom->${new.gestureBottom}")
     }
     return changes.takeIf { it.isNotEmpty() }?.joinToString(", ", postfix = " px")
 }

@@ -110,7 +110,10 @@ internal class EdgeStrips(
         touchable = true
         syncTouchable()
         installedAtMs = SystemClock.elapsedRealtime()
-        Trace.note("strips installed: ${strips.keys.joinToString { it.name.lowercase() }}")
+        Trace.note(
+            "strips installed: ${strips.keys.joinToString { it.name.lowercase() }}; " +
+                "bottom inset ${geometry.barBottom} px, gesture zone ${geometry.gestureBottom} px",
+        )
         return strips.size
     }
 

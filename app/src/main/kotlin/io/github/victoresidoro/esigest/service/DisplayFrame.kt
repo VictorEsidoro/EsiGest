@@ -34,6 +34,8 @@ internal data class DisplayFrame(
     val barLeft: Int,
     val barRight: Int,
     val barBottom: Int,
+    /** Bottom rows the system claims for its own swipes; it can reach above the navigation bar. */
+    val gestureBottom: Int = 0,
 ) {
     val landscape: Boolean get() = screenWidth > screenHeight
 
@@ -48,6 +50,8 @@ internal data class DisplayFrame(
                 barLeft = bar.left,
                 barRight = bar.right,
                 barBottom = bar.bottom,
+                gestureBottom = window.windowInsets
+                    .getInsets(WindowInsets.Type.mandatorySystemGestures()).bottom,
             )
         }
     }

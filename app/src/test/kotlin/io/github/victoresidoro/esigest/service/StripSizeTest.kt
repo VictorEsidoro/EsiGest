@@ -50,6 +50,20 @@ class StripSizeTest {
     }
 
     @Test
+    fun `the bottom strip sits the edge width above a measured gesture zone`() {
+        // 10 dp is 30 px, on top of a 96 px zone: less than the 156 px floor.
+        val measured = portrait.copy(gestureBottom = 96)
+        val thin = GestureConfiguration(edgeThicknessDp = 10f)
+        assertEquals(StripSize(1080, 126), StripSize.of(ScreenEdge.BOTTOM, thin, measured))
+    }
+
+    @Test
+    fun `a navigation bar higher than the gesture zone wins`() {
+        val tallBar = portrait.copy(barBottom = 144, gestureBottom = 96)
+        assertEquals(StripSize(1080, 204), StripSize.of(ScreenEdge.BOTTOM, GestureConfiguration(), tallBar))
+    }
+
+    @Test
     fun `a side bar in landscape widens only the strip on its edge`() {
         val landscape = DisplayFrame(2600, 1200, 3f, barLeft = 0, barRight = 90, barBottom = 0)
         val config = GestureConfiguration(sideCoverPercent = 50)

@@ -43,10 +43,22 @@ internal data class StripSize(val widthPx: Int, val heightPx: Int) {
                 ScreenEdge.RIGHT -> StripSize(thickness + geometry.barRight, sideLength)
                 ScreenEdge.BOTTOM -> StripSize(
                     (geometry.screenWidth * layout.coveredPercent / 100).coerceAtLeast(1),
-                    // Never under the system's own gesture zone (about 52 dp), even when the inset reads 0.
-                    maxOf(thickness + geometry.barBottom, (MIN_BOTTOM_DP * geometry.density).toInt()),
+                    bottomHeight(thickness, geometry),
                 )
             }
         }
+
+        /**
+         * The edge width above whichever is higher, the navigation bar or the system's gesture
+         * zone, so a thin strip does not cover the app's own bottom bar. The system takes a swipe
+         * that starts inside its zone, so the strip has to reach past it. A zone that reads 0
+         * keeps the fixed floor.
+         */
+        private fun bottomHeight(thickness: Int, geometry: DisplayFrame): Int =
+            if (geometry.gestureBottom > 0) {
+                thickness + maxOf(geometry.barBottom, geometry.gestureBottom)
+            } else {
+                maxOf(thickness + geometry.barBottom, (MIN_BOTTOM_DP * geometry.density).toInt())
+            }
     }
 }
